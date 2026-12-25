@@ -391,6 +391,13 @@ export interface WaterValues {
 
 export type WaterField = keyof WaterFormInput;
 
+/** The amount of a water log on its own, for the quick field of the water card. */
+export function validateWaterAmount(text: string): Validation<number, 'ml'> {
+  const ml = integerInRange(text, RANGE.waterMl, 'Amount (ml)');
+  if (typeof ml === 'string') return { ok: false, errors: { ml } };
+  return { ok: true, value: ml };
+}
+
 export function validateWaterInput(
   input: WaterFormInput,
   today: IsoDate,
@@ -402,12 +409,12 @@ export function validateWaterInput(
   const timeError = checkTime(input.time);
   if (timeError) errors.time = timeError;
 
-  const ml = integerInRange(input.ml, RANGE.waterMl, 'Amount (ml)');
-  if (typeof ml === 'string') errors.ml = ml;
+  const amount = validateWaterAmount(input.ml);
+  if (!amount.ok) errors.ml = amount.errors.ml;
 
-  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  if (!amount.ok || Object.keys(errors).length > 0) return { ok: false, errors };
 
-  return { ok: true, value: { date: input.date, time: input.time, ml: ml as number } };
+  return { ok: true, value: { date: input.date, time: input.time, ml: amount.value } };
 }
 
 // ---- Saved meal ----

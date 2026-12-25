@@ -37,8 +37,8 @@ export default function HabitsScreen() {
   const [filter, setFilter] = useState<string>(ALL);
   const [commenting, setCommenting] = useState<{ habit: Habit; check: HabitCheck } | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  // Categories start expanded. The closed ones stay closed while the app is open.
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  // Categories start collapsed. The opened ones stay open while the app is open.
+  const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<string>>(new Set());
 
   const { data, error, reload } = useScreenQuery(async ({ db }) => ({
     categories: await listHabitCategories(db),
@@ -82,9 +82,9 @@ export default function HabitsScreen() {
   }
 
   const toggleGroup = (key: string) => {
-    const next = new Set(collapsed);
+    const next = new Set(expandedGroups);
     if (!next.delete(key)) next.add(key);
-    setCollapsed(next);
+    setExpandedGroups(next);
   };
 
   const mark = async (habit: Habit, current: HabitCheck | undefined, next: HabitState | null) => {
@@ -145,7 +145,7 @@ export default function HabitsScreen() {
           {groupByCategory(due, categories).map((group) => {
             const key = group.category?.id ?? '';
             const name = group.category?.name ?? 'No category';
-            const expanded = !collapsed.has(key);
+            const expanded = expandedGroups.has(key);
             const marked = group.habits.filter((habit) =>
               checksByHabit.get(habit.id)?.some((entry) => entry.date === date),
             ).length;

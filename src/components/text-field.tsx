@@ -7,6 +7,8 @@ import { useTheme } from '@/theme/use-theme';
 
 interface TextFieldProps {
   label: string;
+  /** Leaves out the label row, to line the input up with a button. The label is still read aloud. */
+  hideLabel?: boolean;
   value: string;
   onChangeText: (text: string) => void;
   error?: string;
@@ -26,6 +28,7 @@ interface TextFieldProps {
 
 export function TextField({
   label,
+  hideLabel = false,
   value,
   onChangeText,
   error,
@@ -42,14 +45,16 @@ export function TextField({
 
   return (
     <View style={styles.field}>
-      <View style={styles.labelRow}>
-        <ThemedText type="small">{label}</ThemedText>
-        {hint ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {hint}
-          </ThemedText>
-        ) : null}
-      </View>
+      {hideLabel ? null : (
+        <View style={styles.labelRow}>
+          <ThemedText type="small">{label}</ThemedText>
+          {hint ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {hint}
+            </ThemedText>
+          ) : null}
+        </View>
+      )}
       <View
         style={[
           styles.inputRow,

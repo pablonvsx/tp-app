@@ -7,6 +7,7 @@ import {
   validateMealTypeName,
   validateRecipeInput,
   validateSavedMealInput,
+  validateWaterAmount,
   validateWaterInput,
   type FoodFormInput,
   type MealFormInput,
@@ -251,6 +252,20 @@ describe('validateWaterInput', () => {
     expect(!result.ok && Object.keys(result.errors).sort()).toEqual(['date', 'ml', 'time']);
     expect(validateWaterInput({ date: TODAY, time: '09:15', ml: '5001' }, TODAY).ok).toBe(false);
     expect(validateWaterInput({ date: TODAY, time: '09:15', ml: '5' }, TODAY).ok).toBe(false);
+  });
+});
+
+describe('validateWaterAmount', () => {
+  it('accepts a whole number of ml within the range', () => {
+    expect(validateWaterAmount('350')).toEqual({ ok: true, value: 350 });
+    expect(validateWaterAmount('10').ok).toBe(true);
+    expect(validateWaterAmount('5000').ok).toBe(true);
+  });
+
+  it('rejects empty, fractional and out of range amounts', () => {
+    for (const text of ['', '2.5', '5', '6000']) {
+      expect(validateWaterAmount(text).ok).toBe(false);
+    }
   });
 });
 

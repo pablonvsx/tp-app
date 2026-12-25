@@ -84,7 +84,8 @@ Sun, Dec 13
 | Diet      740 kcal left             1,460 of 2,200   |
 |           Protein 68 g · Carbs 80 g · Fat 22 g       |
 |           Partial balance: deficit of 940 kcal       |
-| Water     1,500 of 3,000 ml   [+250] [+500] [Undo]   |
+| Water     1,500 of 3,000 ml      [+250 ml] [+500 ml] |
+|           Custom amount ___ ml [Add]  [Undo] [History]|
 | Workouts  Strength A, 55 min, ≈175 kcal      [Log]   |
 | Stretching  Morning, 10 min                  [Log]   |
 | Habits                                    2 left     |
@@ -215,13 +216,23 @@ Previous days keep the plan that was in effect on them.
 
 ```
 [<]   Today, Dec 13   [>]
-Water card                 total, target, quick buttons, undo
+Water card                 total, target, +250, +500, undo
 Log an amount              Amount ___ ml   Date ___   Time ___   [Add]
 History                    time · amount, tap to edit
 Editing an entry           [Save changes] [Delete entry] [Cancel]
 ```
 
-The water card also appears on Today and on the diary.
+The water card also appears on Today and on the diary, where it also takes a custom amount:
+
+```
+Water
+750 of 3,000 ml              2,250 left
+[   +250 ml   ] [   +500 ml   ]
+[ Custom amount      ml ] [ Add ]
+[    Undo     ] [   History   ]
+```
+
+"Add" logs the typed amount (10 to 5,000 ml) on the day shown, at the current time, and "History" opens the screen above.
 
 ### Meal types
 
@@ -309,7 +320,7 @@ Habits                        [Categories] [+ New]
 Archived habits (1)                             [v]
 ```
 
-- The list shows the habits that already existed on the day and are not archived, **grouped by category**, with categories and habits in alphabetical order. Each header shows how many are marked on the day and opens or closes its group. Groups start open, and the closed ones stay closed while the app is open.
+- The list shows the habits that already existed on the day and are not archived, **grouped by category**, with categories and habits in alphabetical order. Each header shows how many are marked on the day and opens or closes its group. Groups start closed every time the app is started, and the opened ones stay open while the app is open.
 - The marks are Done (triangle up), Not done (triangle down) and Neutral (dash). Tapping the chosen mark again clears the day.
 - "Note" opens a pop-up ("What happened that day?"). It is disabled until the habit is marked, and clearing a mark that has a note asks first, because the note is deleted with it.
 - Tapping a habit's name opens its detail.

@@ -127,6 +127,8 @@ export default function DietScreen() {
       />
 
       <WaterCard
+        // What was typed for one day does not carry over to another.
+        key={date}
         totalMl={waterTotal(water)}
         targetMl={plan?.waterMl ?? null}
         canUndo={water.length > 0}
