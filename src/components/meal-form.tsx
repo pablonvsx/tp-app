@@ -204,6 +204,7 @@ export function MealForm({
   return (
     <>
       <ChipGroup
+        compact
         options={mealTypes.map((type) => ({ value: type.id, label: type.name }))}
         value={mealTypeId}
         onChange={(value) => {

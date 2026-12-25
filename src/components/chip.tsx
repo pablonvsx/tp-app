@@ -8,9 +8,11 @@ interface ChipProps {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** A shorter and narrower chip, for groups with many options. */
+  compact?: boolean;
 }
 
-export function Chip({ label, selected, onPress }: ChipProps) {
+export function Chip({ label, selected, onPress, compact = false }: ChipProps) {
   const theme = useTheme();
 
   return (
@@ -18,8 +20,11 @@ export function Chip({ label, selected, onPress }: ChipProps) {
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
+      // Keeps the touch area of a compact chip as tall as a regular one.
+      hitSlop={compact ? spacing.one : undefined}
       style={[
         styles.chip,
+        compact ? styles.compact : null,
         {
           backgroundColor: selected ? theme.primary : theme.surfaceRaised,
           borderColor: selected ? theme.primary : theme.border,
@@ -43,10 +48,12 @@ export function ChipGroup<T extends string>({
   options,
   value,
   onChange,
+  compact,
 }: {
   options: readonly Option<T>[];
   value: T | null;
   onChange: (value: T) => void;
+  compact?: boolean;
 }) {
   return (
     <View style={styles.group}>
@@ -56,6 +63,7 @@ export function ChipGroup<T extends string>({
           label={option.label}
           selected={option.value === value}
           onPress={() => onChange(option.value)}
+          compact={compact}
         />
       ))}
     </View>
@@ -101,6 +109,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.three,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  compact: {
+    minHeight: 32,
+    paddingHorizontal: spacing.two + spacing.one,
   },
   group: {
     flexDirection: 'row',
