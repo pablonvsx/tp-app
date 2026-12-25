@@ -4,8 +4,6 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { Suspense } from 'react';
-import { StyleSheet } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedSplashOverlay } from '@/components/animated-splash-overlay';
 import { ReminderScheduler } from '@/components/reminder-scheduler';
@@ -28,7 +26,7 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <>
       <AnimatedSplashOverlay />
       <Suspense fallback={null}>
         <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDatabase} useSuspense>
@@ -38,7 +36,7 @@ export default function RootLayout() {
           </ThemeSettingProvider>
         </SQLiteProvider>
       </Suspense>
-    </GestureHandlerRootView>
+    </>
   );
 }
 
@@ -106,9 +104,3 @@ function Navigation() {
     </ThemeProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-});
