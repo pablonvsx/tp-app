@@ -5,15 +5,25 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { FoodPicker } from '@/components/food-picker';
 import { ItemRows } from '@/components/item-rows';
+import { MacroSlider } from '@/components/macro-slider';
 import { NutritionSummary } from '@/components/nutrition-summary';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { formatDisplayDate } from '@/domain/dates';
 import { formatKcal } from '@/domain/format';
+import {
+  exceedsKcal,
+  fitMacros,
+  limitMacroInput,
+  macrosKcal,
+  maxMacroGrams,
+  type Macro,
+} from '@/domain/macros';
 import { parseDecimal } from '@/domain/parse-number';
 import { planItemsNutrition } from '@/domain/plan';
 import type { Food, MealType, Plan, PlanItem } from '@/domain/types';
 import {
+  planKcalBudget,
   validatePlanInput,
   validatePlanItems,
   type PlanField,
@@ -39,6 +49,12 @@ interface PlanFormProps {
 
 const asText = (value: number | undefined) => (value === undefined ? '' : String(value));
 
+const MACRO_FIELDS: readonly { macro: Macro; label: string }[] = [
+  { macro: 'protein', label: 'Protein' },
+  { macro: 'carbohydrate', label: 'Carbohydrate' },
+  { macro: 'fat', label: 'Fat' },
+];
+
 export function PlanForm({
   plan,
   initialItems,
@@ -50,9 +66,11 @@ export function PlanForm({
 }: PlanFormProps) {
   const [kcal, setKcal] = useState(asText(plan?.kcal));
   const [waterMl, setWaterMl] = useState(asText(plan?.waterMl));
-  const [protein, setProtein] = useState(asText(plan?.protein));
-  const [carbohydrate, setCarbohydrate] = useState(asText(plan?.carbohydrate));
-  const [fat, setFat] = useState(asText(plan?.fat));
+  const [macros, setMacros] = useState<Record<Macro, string>>(() => ({
+    protein: asText(plan?.protein),
+    carbohydrate: asText(plan?.carbohydrate),
+    fat: asText(plan?.fat),
+  }));
   const [items, setItems] = useState<PlanItemInput[]>(() =>
     initialItems.map((item) => ({
       mealTypeId: item.mealTypeId,
@@ -76,8 +94,37 @@ export function PlanForm({
   const total = planItemsNutrition(readableItems, foodsById);
   const target = parseDecimal(kcal);
 
+  // A blank or unreadable macro counts as zero until it is filled in.
+  const grams = {
+    protein: parseDecimal(macros.protein) ?? 0,
+    carbohydrate: parseDecimal(macros.carbohydrate) ?? 0,
+    fat: parseDecimal(macros.fat) ?? 0,
+  };
+  const budget = planKcalBudget(kcal);
+  const macroKcal = macrosKcal(grams);
+  const over = budget !== null && exceedsKcal(budget, grams);
+
+  const changeMacro = (macro: Macro, text: string) =>
+    setMacros((current) => ({
+      ...current,
+      [macro]:
+        budget === null
+          ? text
+          : limitMacroInput(current[macro], text, maxMacroGrams(budget, macro, grams)),
+    }));
+
+  const fitToCalories = () => {
+    if (budget === null) return;
+    const fitted = fitMacros(budget, grams);
+    setMacros({
+      protein: String(fitted.protein),
+      carbohydrate: String(fitted.carbohydrate),
+      fat: String(fitted.fat),
+    });
+  };
+
   const submit = async () => {
-    const targets = validatePlanInput({ kcal, protein, carbohydrate, fat, waterMl });
+    const targets = validatePlanInput({ kcal, ...macros, waterMl });
     const reference = validatePlanItems(items);
     if (!targets.ok || !reference.ok) {
       setErrors({ ...(targets.ok ? {} : targets.errors), ...(reference.ok ? {} : reference.errors) });
@@ -114,15 +161,39 @@ export function PlanForm({
       <Card title="Daily targets">
         <TextField label="Calories" unit="kcal" value={kcal} onChangeText={setKcal} error={errors.kcal} />
         <TextField label="Water" unit="ml" value={waterMl} onChangeText={setWaterMl} error={errors.waterMl} />
-        <TextField label="Protein" unit="g" value={protein} onChangeText={setProtein} error={errors.protein} />
-        <TextField
-          label="Carbohydrate"
-          unit="g"
-          value={carbohydrate}
-          onChangeText={setCarbohydrate}
-          error={errors.carbohydrate}
-        />
-        <TextField label="Fat" unit="g" value={fat} onChangeText={setFat} error={errors.fat} />
+        {MACRO_FIELDS.map(({ macro, label }) => {
+          const max = budget === null ? null : maxMacroGrams(budget, macro, grams);
+          return (
+            <View key={macro} style={{ gap: spacing.one }}>
+              <TextField
+                label={label}
+                unit="g"
+                hint={max === null ? undefined : `max ${max} g`}
+                value={macros[macro]}
+                onChangeText={(text) => changeMacro(macro, text)}
+                error={errors[macro]}
+              />
+              {max === null ? null : (
+                <MacroSlider
+                  label={label}
+                  value={grams[macro]}
+                  max={max}
+                  onChange={(value) => setMacros((current) => ({ ...current, [macro]: String(value) }))}
+                />
+              )}
+            </View>
+          );
+        })}
+        <ThemedText type="small" themeColor={over ? 'accentSoft' : 'textSecondary'}>
+          {budget === null
+            ? `${formatKcal(macroKcal)} kcal from macros`
+            : over
+              ? `Macros are ${formatKcal(Math.ceil(macroKcal - budget))} kcal over the target`
+              : `${formatKcal(budget - macroKcal)} kcal left to distribute`}
+        </ThemedText>
+        {over ? (
+          <Button title="Fit macros to calories" variant="secondary" onPress={fitToCalories} />
+        ) : null}
       </Card>
 
       <ThemedText type="subtitle">Reference meals</ThemedText>

@@ -1,4 +1,5 @@
 import { isValidIsoDate, isValidTime } from './dates';
+import { exceedsKcal, macrosKcal, MAX_MACRO_GRAMS } from './macros';
 import type { FieldErrors, Validation } from './validation';
 import { integerInRange, numberInRange } from './validation';
 import type { FoodUnit, IsoDate, MealQuality, TimeOfDay } from './types';
@@ -14,7 +15,7 @@ const RANGE = {
   yieldQuantity: [1, 100000],
   itemQuantity: [0.1, 100000],
   planKcal: [500, 10000],
-  planMacro: [0, 1000],
+  planMacro: [0, MAX_MACRO_GRAMS],
   planWater: [0, 20000],
   waterMl: [10, 5000],
 } as const;
@@ -243,17 +244,37 @@ export interface PlanValues {
 
 export type PlanField = keyof PlanFormInput;
 
+/** The calorie target typed so far, or null while it cannot limit the macros. */
+export function planKcalBudget(text: string): number | null {
+  const kcal = numberInRange(text, RANGE.planKcal, 'Calories');
+  return typeof kcal === 'string' ? null : kcal;
+}
+
+/** With the calories left blank, they are the energy of the macros. */
 export function validatePlanInput(input: PlanFormInput): Validation<PlanValues, PlanField> {
   const errors: FieldErrors<PlanField> = {};
 
-  const kcal = numberInRange(input.kcal, RANGE.planKcal, 'Calories');
-  if (typeof kcal === 'string') errors.kcal = kcal;
   const protein = numberInRange(input.protein, RANGE.planMacro, 'Protein');
   if (typeof protein === 'string') errors.protein = protein;
   const carbohydrate = numberInRange(input.carbohydrate, RANGE.planMacro, 'Carbohydrate');
   if (typeof carbohydrate === 'string') errors.carbohydrate = carbohydrate;
   const fat = numberInRange(input.fat, RANGE.planMacro, 'Fat');
   if (typeof fat === 'string') errors.fat = fat;
+
+  const grams =
+    typeof protein === 'number' && typeof carbohydrate === 'number' && typeof fat === 'number'
+      ? { protein, carbohydrate, fat }
+      : null;
+  const derived = input.kcal.trim() === '';
+  // Rounded up, so a saved plan never has macros above its own calories.
+  const kcalText = derived && grams ? String(Math.ceil(macrosKcal(grams) - 1e-6)) : input.kcal;
+  const kcal = numberInRange(kcalText, RANGE.planKcal, 'Calories');
+  // Blank calories with a missing macro are reported on the macro only.
+  if (typeof kcal === 'string') {
+    if (!derived || grams) errors.kcal = kcal;
+  } else if (grams && exceedsKcal(kcal, grams)) {
+    errors.kcal = `Calories: the macros add up to ${Math.ceil(macrosKcal(grams) - 1e-6)} kcal`;
+  }
   const waterMl = integerInRange(input.waterMl, RANGE.planWater, 'Water (ml)');
   if (typeof waterMl === 'string') errors.waterMl = waterMl;
 

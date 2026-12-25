@@ -64,6 +64,7 @@ The choice (light, dark or system) is stored in the database. Screens read color
 | `expo-symbols` | Icons (Material Symbols) |
 | `@react-native-community/datetimepicker` | Date and time fields |
 | `react-native-svg` | Charts and measurement drawings |
+| `react-native-gesture-handler` | Sliders of the plan macros |
 | `expo-splash-screen`, `expo-image`, `react-native-reanimated` | Launch screen |
 
 Charts, calendars, forms, validation, dates and state are written in the project, without extra libraries.

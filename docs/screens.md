@@ -201,7 +201,11 @@ Apply to which entries?
 
 ```
 Meal plan                        In effect since Sun, Dec 13
-Daily targets: Calories, Water, Protein, Carbohydrate, Fat
+Daily targets: Calories, Water
+  Protein        ___ g                          max 152 g
+  [=========o---]
+  Carbohydrate, Fat            same: field and slider
+  10 kcal left to distribute
 Reference meals                            [Edit meal types]
   Breakfast     2 items · 272 kcal                   [Edit]
   Lunch         No items                              [Add]
@@ -209,6 +213,8 @@ Reference meals total                  2,120 of 2,200 kcal
 Previous days keep the plan that was in effect on them.
 [Save as new plan]
 ```
+
+Each macro has a field and a slider limited to what fits in the calories. Without valid calories there are no sliders and the line shows "X kcal from macros". When the macros exceed the calories, the line shows the excess and a "Fit macros to calories" button appears.
 
 "Add" or "Edit" opens the items of a meal inline, each with a quantity and its energy. "Other" has no reference meal.
 

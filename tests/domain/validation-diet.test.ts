@@ -2,6 +2,7 @@ import {
   validateFoodInput,
   validateItemQuantity,
   validateMealInput,
+  planKcalBudget,
   validatePlanInput,
   validatePlanItems,
   validateMealTypeName,
@@ -161,6 +162,32 @@ describe('validatePlanInput', () => {
     const result = validatePlanInput({ ...valid, kcal: '100', waterMl: '2500.5' });
 
     expect(!result.ok && Object.keys(result.errors).sort()).toEqual(['kcal', 'waterMl']);
+  });
+
+  it('rejects macros above the calories', () => {
+    const result = validatePlanInput({ ...valid, kcal: '2000' });
+
+    expect(!result.ok && result.errors.kcal).toBe('Calories: the macros add up to 2190 kcal');
+  });
+
+  it('takes the calories from the macros when they are blank', () => {
+    const result = validatePlanInput({ ...valid, kcal: '', protein: '150.1' });
+
+    expect(result.ok && result.value.kcal).toBe(2191);
+  });
+
+  it('reports only the macro when the calories are blank and one is missing', () => {
+    const result = validatePlanInput({ ...valid, kcal: '', fat: '' });
+
+    expect(!result.ok && Object.keys(result.errors)).toEqual(['fat']);
+  });
+});
+
+describe('planKcalBudget', () => {
+  it('is null until the calories are in range', () => {
+    expect(planKcalBudget('220')).toBeNull();
+    expect(planKcalBudget('')).toBeNull();
+    expect(planKcalBudget('2200')).toBe(2200);
   });
 });
 
