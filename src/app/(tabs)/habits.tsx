@@ -121,6 +121,7 @@ export default function HabitsScreen() {
 
       {categories.length > 0 ? (
         <ChipGroup
+          compact
           options={[{ value: ALL, label: 'All' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
           value={activeFilter}
           onChange={setFilter}
